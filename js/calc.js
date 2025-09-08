@@ -101,6 +101,8 @@ function recalc(){
     if (typeof renderContracts             === 'function') renderContracts(price);
     if (typeof renderExchangeUI            === 'function') renderExchangeUI();
     if (typeof exchangeRefreshQuote        === 'function') exchangeRefreshQuote();
+    if (typeof renderROI                   === 'function') renderROI(price);
+
 
   } catch(e){
     console.error('recalc() error:', e);

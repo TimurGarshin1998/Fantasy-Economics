@@ -123,3 +123,14 @@ small{color:#9aa4ad}
   opacity: 0;             /* невидим, но кликабелен */
   cursor: pointer;
 }
+
+/* Hex map */
+/* Пара мелких правок, чтобы уместилось красиво */
+    #hexWrap{display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:start}
+    #hexCanvas{background:#0e141c;border:1px solid #223046;border-radius:12px;touch-action:none}
+    #hexPanel .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    #flowsTbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
+    #flowsTbl th,#flowsTbl td{border-bottom:1px solid #223046;padding:4px;text-align:right}
+    #flowsTbl th:first-child,#flowsTbl td:first-child{text-align:left}
+    .hdr{display:flex;justify-content:space-between;align-items:center}
+    .tag{display:inline-block;background:#1a2432;border:1px solid #2b3a50;border-radius:999px;padding:2px 8px;font-size:12px;color:#9aa4ad}

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Fantasy Economics — Hex карта</title>
+  <!-- <link rel="stylesheet" href="style.css"/> -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- <script src="js/hex/core.js"></script>
+  <script src="js/hex/render.js"></script>
+  <script src="js/hex/econ.js"></script>
+  <script src="js/hex/tools.js"></script>
+  <script src="js/hex/init.js"></script> -->
+
+  <style>
+    #hexCanvas{background:#0e141c;border:1px solid #223046;border-radius:12px;touch-action:none}
+    .hdr{display:flex;justify-content:space-between;align-items:center}
+    .tag{display:inline-block;background:#1a2432;border:1px solid #2b3a50;border-radius:999px;padding:2px 8px;font-size:12px;color:#9aa4ad}
+    .mini-grid-6{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+    .mini-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+
+    /* modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;z-index:90}
+    .modal{
+      position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+      background:#121821;border:1px solid #2a3648;border-radius:12px;padding:14px;
+      width:min(900px,96vw);max-height:90vh;overflow:auto;display:none;z-index:91
+    }
+    .modal h3{margin:0 0 10px;color:#7bd389}
+    #flowsTbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
+    #flowsTbl th,#flowsTbl td{border-bottom:1px solid #223046;padding:4px;text-align:right}
+    #flowsTbl th:first-child,#flowsTbl td:first-child{text-align:left}
+    .pill.preset{margin:4px 6px 0 0}
+    .pill.preset.active{background:#1e2a37;border-color:#4e6b8f;color:#e9f0f6}
+    .selCount{color:#9aa4ad;font-size:12px;margin-left:6px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <h1 style="margin:0">Hex-карта экономики</h1>
+    <div class="toolbar">
+      <a class="pill" href="./fantasy_econ.html">← к модели</a>
+      <button id="btnSaveMap" class="pill">Сохранить</button>
+      <button id="btnExportMap" class="pill">Экспорт JSON</button>
+      <button id="btnImportMap" class="pill">Импорт JSON</button>
+      <input id="fileMap" type="file" accept="application/json" class="file"/>
+    </div>
+  </div>
+<!-- 
+  <div class="card">
+    <div class="mini-grid-6">
+      <div>
+        <label>Ширина (q)</label>
+        <input id="gridCols" type="number" value="12" min="2" max="800">
+      </div>
+      <div>
+        <label>Высота (r)</label>
+        <input id="gridRows" type="number" value="8" min="2" max="800">
+      </div>
+      <div>
+        <label>Размер гекса</label>
+        <input id="hexSize" type="number" value="34" min="16" max="120">
+      </div>
+      <div style="align-self:end">
+        <button id="btnRebuild" class="pill">Пересоздать сетку</button>
+      </div>
+
+      <div>
+        <label>Добавить гекс (q,r)</label>
+        <div style="display:flex;gap:6px">
+          <input id="addQ" type="number" placeholder="q" style="width:80px">
+          <input id="addR" type="number" placeholder="r" style="width:80px">
+          <button id="btnAddHex" class="pill">Добавить</button>
+        </div>
+      </div>
+      <div>
+        <label>Удалить выбранный</label><br/>
+        <button id="btnDelHex" class="pill">Удалить</button>
+      </div>
+    </div>
+
+    <div class="mini-grid-6" style="margin-top:8px">
+      <div>
+        <label>Подложка карты</label>
+        <button id="btnLoadBg" class="pill">Загрузить изображение</button>
+        <input id="fileBg" type="file" accept="image/*" class="file"/>
+      </div>
+      <div>
+        <label>Прозрачность подложки</label>
+        <input id="bgAlpha" type="range" min="0" max="1" step="0.05" value="0.5">
+      </div>
+      <div style="align-self:end">
+        <button id="btnClearBg" class="pill">Очистить подложку</button>
+      </div>
+      <div style="grid-column: span 3;align-self:end;text-align:right">
+        <span class="tag">Shift+клик — мультивыбор. Группа: выдели несколько → задай имя → Сохранить группу.</span>
+      </div> ... в той же карточке с подложкой -->
+        <!-- <div>
+        <label>Прозрачность гексов</label>
+        <input id="hexAlpha" type="range" min="0" max="1" step="0.05" value="0.65">
+        </div>
+
+        <div>
+        <label>Масштаб подложки</label>
+        <input id="bgZoom" type="range" min="0.25" max="3" step="0.05" value="1">
+        </div>
+        <div style="align-self:end">
+        <button id="btnResetBgView" class="pill">Сброс зума/сдвига</button>
+        </div>
+    </div>
+
+    <div class="mini-grid-6" style="margin-top:8px">
+      <div>
+        <label>Имя группы</label>
+        <input id="grpName" type="text" placeholder="Северный лес">
+      </div>
+      <div style="align-self:end">
+        <button id="btnSaveGroup" class="pill">Сохранить группу</button>
+      </div>
+      <div>
+        <label>Группа</label>
+        <select id="grpSelect"></select>
+      </div>
+      <div style="align-self:end">
+        <button id="btnLoadGroup" class="pill">Выделить группу</button>
+      </div>
+      <div style="align-self:end">
+        <button id="btnClearSel" class="pill">Снять выделение <span class="selCount" id="selCount"></span></button>
+      </div>
+      <div style="align-self:end">
+        <button id="btnApplyPresetToSel" class="pill">Применить пресет к выделению</button>
+      </div>
+    </div>
+  </div>  -->
+
+  <!-- <div class="card">
+    <canvas id="hexCanvas" width="110000" height="68000"></canvas>
+  </div> -->
+
+  <!-- MODAL: редактор гекса -->
+  <div id="hexBackdrop" class="modal-backdrop"></div>
+  <div id="hexModal" class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3>Гекс: <span id="hexId">—</span></h3>
+      <button id="btnCloseHex" class="pill">Закрыть</button>
+    </div>
+
+    <div class="mini-grid-4">
+      <div>
+        <label>Местность</label>
+        <select id="hexTerrain">
+          <option value="равнина">равнина</option>
+          <option value="лес">лес</option>
+          <option value="горы">горы</option>
+          <option value="город">город</option>
+          <option value="берег">берег</option>
+        </select>
+      </div>
+      <div>
+        <label>Население</label>
+        <input id="hexPop" type="number" step="1" value="0">
+      </div>
+      <div style="grid-column: span 2">
+        <label>Локальные пресеты (влияют ТОЛЬКО на этот гекс)</label><br/>
+        <div id="hexPresetsBar"></div>
+      </div>
+    </div>
+
+    <h3 style="margin:14px 0 8px">Производство / Потребление (в месяц)</h3>
+    <div class="mini-grid-4">
+      <div>
+        <label>Ресурс</label>
+        <select id="flowRes"></select>
+      </div>
+      <div>
+        <label>Кол-во</label>
+        <input id="flowQty" type="number" step="0.1" value="1">
+      </div>
+      <div style="align-self:end">
+        <button class="pill" id="btnAddProd">+ Производство</button>
+      </div>
+      <div style="align-self:end">
+        <button class="pill" id="btnAddCons">+ Потребление</button>
+      </div>
+    </div>
+
+    <table id="flowsTbl">
+      <thead>
+        <tr><th>Ресурс</th><th>Произв.</th><th>Потребл.</th><th>Премия</th><th>Лок.цена</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="toolbar" style="justify-content:flex-end">
+      <button class="pill" id="btnClearFlows">Очистить все потоки</button>
+    </div>
+
+    <small class="muted">
+      Премия = функция дисбаланса (cons − prod), с учётом местности и локальных пресетов.
+      Положительная → дефицит (цена ↑), отрицательная → избыток (цена ↓).
+    </small>
+  </div>
+</div>
+<script src="js/hex/core.js"></script>
+<script src="js/hex/render.js"></script>
+<script src="js/hex/econ.js"></script>
+<script src="js/hex/tools.js"></script>
+<script src="js/hex/init.js"></script>
+<!-- <script src="js/hex/hex.js"></script>  -->
+</body>
+</html>

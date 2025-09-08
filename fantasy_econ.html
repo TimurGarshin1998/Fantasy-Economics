@@ -17,6 +17,8 @@
 <script src="js/chart.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/roi.js"></script>
+
 
 </head>
 <body>
@@ -24,6 +26,7 @@
   <h1>Fantasy Econ — мировые события, сезоны и контракты</h1>
 
   <div class="card toolbar">
+    <a class="pill" href="./hex.html">Открыть Карту</a>
 
     <label class="pill" onclick="downloadConfig()">Сохранить JSON</label>
 
@@ -35,6 +38,8 @@
     <label class="pill" onclick="saveLocal()">Сохранить локально</label>
     <label class="pill" onclick="loadLocal()">Загрузить локально</label>
     <label class="pill" onclick="resetAll()">Сброс</button>
+    
+    <!-- <button class="pill" href="./hex.html">Открыть Карту</button> -->
   </div>
 
   <div class="grid">
@@ -207,6 +212,97 @@
   </div>
 
   <div id="exchangeLog"></div>
+
+<div class="card" id="roiCard">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2 style="margin:0">Окупаемость построек</h2>
+    <div class="toolbar">
+      <button class="pill" onclick="roiTickMonth()">Записать месяц</button>
+      <button class="pill" onclick="roiResetHistory()">Сбросить историю</button>
+    </div>
+  </div>
+
+  <!-- форма добавления -->
+  <div id="roiForm" class="mini-grid-5" style="margin:8px 0">
+    <div>
+      <label>Название</label>
+      <input id="roiName" type="text" placeholder="Лесопилка (малая)">
+    </div>
+    <div>
+      <label>Стоимость приобретения (зм)</label>
+      <input id="roiCapex" type="number" step="0.001" placeholder="в золоте">
+    </div>
+    <div>
+      <label>Обслуживание/мес (зм)</label>
+      <input id="roiUpkeep" type="number" step="0.001" value="0">
+    </div>
+    <div>
+      <label>Труд/мес (дн.)</label>
+      <input id="roiLabor" type="number" step="0.1" value="0">
+    </div>
+    <div style="align-self:end">
+      <button class="pill" onclick="roiAddBuilding()">Добавить</button>
+    </div>
+  </div>
+
+  <!-- редактор потоков -->
+  <div class="mini-grid" style="margin:8px 0">
+     <div>
+      <label>Вход (товар → qty/мес)</label>
+      <div style="display:flex; gap:8px">
+        <select id="roiInItem"></select>
+        <input id="roiInQty" type="number" step="0.001" placeholder="кол-во/мес">
+        <button class="pill" onclick="roiAddInput()">+ вход</button>
+      </div>
+    </div>
+    <div>
+      <label>Выход (товар → qty/мес)</label>
+      <div style="display:flex; gap:8px">
+        <select id="roiOutItem"></select>
+        <input id="roiOutQty" type="number" step="0.001" placeholder="кол-во/мес">
+        <button class="pill" onclick="roiAddOutput()">+ выход</button>
+      </div>
+    </div>
+    <!-- <div>
+      <label>Вход (товар → qty/мес)</label>
+      <div style="display:flex; gap:8px">
+        <select id="roiInItem"></select>
+        <input id="roiInQty" type="number" step="0.001" placeholder="кол-во/мес">
+        <button class="pill" onclick="roiAddInput()">+ вход</button>
+      </div>
+    </div> -->
+    <div>
+      <label>Для: постройка</label>
+      <select id="roiTarget"></select>
+    </div>
+  </div>
+
+  <div id="roiNote" class="muted" style="margin:6px 0">
+    Подсказка: выбери постройку в «Для: постройка», затем добавляй «Выход» и «Вход».
+    Цены берутся из модели (сезоны/события/биржа), труд по ресурсу «труд».
+  </div>
+
+  <table id="roiTbl">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Постройка</th>
+        <th>Цена (зм)</th>
+        <th>Выход/мес</th>
+        <th>Вход/мес</th>
+        <th>Выручка</th>
+        <th>Затраты</th>
+        <th>П/М</th>
+        <th>Окупаемость (мес)</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div id="roiLog" class="muted" style="margin-top:8px;max-height:140px;overflow:auto;border:1px solid #2a3648;border-radius:10px;padding:6px;font-size:12px"></div>
+</div>
+
 </div>
  <div class="card">
   <h2>Контракты (форварды / опционы)</h2>
